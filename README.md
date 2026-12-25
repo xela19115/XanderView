@@ -18,7 +18,7 @@ XanderView is a remote-friendly Samsung Tizen TV launcher, forked from [CleanFra
 - Optional weather and forecast, with a configurable location and temperature units, provided by Open-Meteo.
 - Fifteen original CleanFrame wallpapers, fonts, translucent cards and remote-friendly controls.
 - Shortcuts for TV settings and connected devices. Availability and behavior vary by Samsung model and firmware.
-- An optional Tizen 10 Home-return workaround, described below.
+- Automatic return from Samsung Home in Tiles and Dock, including on Tizen 10.
 
 The built-in icons fall back to artwork exposed by the TV and bundled marks. The [Projectivy Icon Pack](https://github.com/SicMundus86/ProjectivyIconPack) can be downloaded locally during setup for matching YouTube, Plex, Netflix, Prime Video, Apple TV, Disney+ and HDHomeRun artwork. Kartina TV and Samsung TV Plus use the project owner's supplied artwork. Icons are not endorsements; their respective owners retain trademark rights.
 
@@ -83,11 +83,13 @@ Samsung requires a `.wgt` signed with your own Samsung developer certificate and
 
 The personal combined launcher was tested on a Samsung QN800B, and earlier versions were used on QN800B and QN990F. The independent public build and identity have not been tested on every TV. App IDs, icons and connected-device menus can vary by model, region and firmware.
 
-## Home button on Tizen 10
+## Home button and Tizen 10 workaround
 
-Samsung controls the physical Home button, and ordinary apps cannot reliably remap it system-wide. XanderView includes an optional workaround: while the app remains running in the background, it detects Samsung Home becoming foreground and asks Tizen to reopen XanderView. Enable **Return to XanderView** in **Settings → Samsung** after installing. It starts **off** for a new installation, so normal Samsung Home remains available while you test.
+Open XanderView once after installation. While running in the background, it detects Samsung Home and asks Tizen to reopen XanderView. You may see Samsung Home for a second or two. Samsung still controls the physical Home key. If the TV restarts or closes the app, open XanderView again.
 
-This workaround depends on firmware and background execution. It may not work after a reboot or when the app is stopped, and it can interrupt access to Samsung Home. Turn the setting off to stop it. The app pauses the workaround briefly when opening Samsung Settings or Connected Devices. Test those exits and retain your normal recovery options.
+Starting with 0.8.2, automatic return is on by default in Tiles and Dock. Upgrades preserve your saved preference. To change it, go to **Settings → Samsung → Return to XanderView**. Choosing Samsung Home from the launcher pauses automatic return for two minutes. Opening TV settings or Connected Devices pauses it for 30 seconds.
+
+The fix was confirmed on a QN800B and QN990F using the personal CleanFrame build. Other firmware may limit background execution or foreground detection.
 
 ## Build and validate
 

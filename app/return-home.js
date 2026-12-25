@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var KEY = 'cleanframe.return-home.v1', SELF = 'XanderView.XanderView';
-  var on = false, until = 0, homeSince = 0, lastLaunch = 0, worker = null, interval = null;
+  var on = true, until = 0, homeSince = 0, lastLaunch = 0, worker = null, interval = null;
   try { var saved = localStorage.getItem(KEY); if (saved === 'off') on = false; else if (saved === 'on') on = true; } catch (ignore) {}
   function pause(ms) { until = Math.max(until, Date.now() + ms); homeSince = 0; }
   function tick() {
@@ -20,8 +20,15 @@
   }
   function start() {
     if (!window.tizen || !tizen.application) return;
-    try { worker = new Worker('return-home-worker.js'); worker.onmessage = tick; }
-    catch (ignore) { interval = setInterval(tick, 500); }
+    function fallback() {
+      if (worker) { worker.terminate(); worker = null; }
+      if (interval === null) interval = setInterval(tick, 500);
+    }
+    try {
+      worker = new Worker('return-home-worker.js');
+      worker.onmessage = tick;
+      worker.onerror = fallback;
+    } catch (ignore) { fallback(); }
   }
   window.XanderViewReturnHome = {
     enabled: function () { return on; },
@@ -29,10 +36,15 @@
     pause: pause
   };
   document.addEventListener('visibilitychange', function () { if (!document.hidden) { until = 0; homeSince = 0; } });
-  if (window.location.protocol === 'file:' && !window.webapis) {
+  // Some TVs expose webapis before the AppCommon module is loaded.
+  function loadAppCommon(retry) {
+    if (window.location.protocol !== 'file:' ||
+        (window.webapis && webapis.appcommon && typeof webapis.appcommon.getForegroundAppId === 'function')) return;
     var script = document.createElement('script');
     script.src = '$WEBAPIS/webapis/webapis.js';
     document.head.appendChild(script);
+    if (retry) setTimeout(function () { loadAppCommon(false); }, 5000);
   }
+  loadAppCommon(true);
   start();
 }());
